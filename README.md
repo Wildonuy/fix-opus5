@@ -2,15 +2,26 @@
 
 > **OPUS 5 IS BROKEN — USE THIS TO FIX IT.**
 
-`fix-opus5` is a portable set of user-level reliability rules for Opus 5,
-Claude Code, Codex, and compatible coding-agent workflows. It addresses common
-failure modes such as unsupported claims, edits in live checkouts, unnecessary
-scope expansion, weak verification, unsafe operations, and excessive agent
-delegation.
+`fix-opus5` is an agent harness with a portable set of user-level reliability
+rules for Opus 5, Claude Code, Codex, and compatible coding-agent workflows. It
+addresses common failure modes such as unsupported claims, edits in live
+checkouts, unnecessary scope expansion, weak verification, unsafe operations,
+and excessive agent delegation.
 
 The rules are plain Markdown. They do not install a model, change model or
 reasoning settings, configure authentication, or transmit project data.
 Project-local instructions remain authoritative when they are more specific.
+
+## A local agent harness
+
+The harness runs through local instruction files rather than a hosted service:
+
+- Plain Markdown policies remain readable, reviewable, and easy to customize.
+- User-level installation makes the same working agreements available across
+  repositories and new sessions.
+- No account credentials, model selection, telemetry, or remote execution are
+  built into the harness.
+- Project-specific instructions can extend or override the portable defaults.
 
 ## What it installs
 
@@ -74,13 +85,14 @@ repository.
 
 ## License
 
-The source is available under the
-[PolyForm Noncommercial License 1.0.0](LICENSE.md). Noncommercial use,
-modification, and redistribution are permitted under its terms. Commercial use
-requires a separate written license from the copyright holder.
+`fix-opus5` is free and open-source software licensed under the
+[GNU General Public License v3.0](LICENSE) (`GPL-3.0-only`). Commercial use is
+permitted. Distributed modified versions and covered derivative works must make
+their corresponding source available under GPLv3 and preserve the applicable
+copyright and license notices.
 
-This is a source-available project, not an OSI-approved open-source project,
-because commercial use is restricted.
+Using the harness to guide work does not automatically place the resulting
+projects or other output under GPLv3.
 
 ## Contact
 
