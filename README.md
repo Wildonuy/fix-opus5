@@ -31,6 +31,8 @@ The harness runs through local instruction files rather than a hosted service:
 The installation is user-level and works independently of the current project.
 Existing files are never replaced unless the explicit force option is used.
 Forced replacement creates a timestamped backup first.
+You don't have to use this exact config, or you can add it / mix it with your current one.
+The Codex one is completely optional, but if you use Codex to dispatch Opus 5 agents, you should use it.
 
 ## Install on Windows
 
