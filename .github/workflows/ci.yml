@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  posix-installers:
+    name: POSIX installer (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shell syntax
+        run: |
+          sh -n scripts/install.sh
+          sh -n scripts/verify.sh
+      - name: Exercise safe installation and backup
+        shell: sh
+        run: |
+          set -eu
+          test_home="$RUNNER_TEMP/fix-opus5-home"
+          mkdir -p "$test_home"
+          HOME="$test_home" ./scripts/install.sh
+          HOME="$test_home" ./scripts/verify.sh
+          printf 'local customization\n' > "$test_home/.claude/CLAUDE.md"
+          if HOME="$test_home" ./scripts/install.sh; then
+            echo 'Installer unexpectedly replaced a differing policy.' >&2
+            exit 1
+          fi
+          HOME="$test_home" ./scripts/install.sh --force
+          HOME="$test_home" ./scripts/verify.sh
+          find "$test_home/.claude" -name 'CLAUDE.md.pre-fix-opus5.*.bak' -type f | grep -q .
+
+  windows-installers:
+    name: Windows installers
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exercise safe installation and backup
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:USERPROFILE = Join-Path $env:RUNNER_TEMP 'fix-opus5-home'
+          & .\scripts\install.ps1
+          & .\scripts\verify.ps1
+          Set-Content -LiteralPath (Join-Path $env:USERPROFILE '.claude\CLAUDE.md') -Value 'local customization'
+          $refused = $false
+          try {
+            & .\scripts\install.ps1
+          }
+          catch {
+            $refused = $true
+          }
+          if (-not $refused) {
+            throw 'Installer unexpectedly replaced a differing policy.'
+          }
+          & .\scripts\install.ps1 -Force
+          & .\scripts\verify.ps1
+          $backups = Get-ChildItem -LiteralPath (Join-Path $env:USERPROFILE '.claude') -Filter 'CLAUDE.md.pre-fix-opus5.*.bak'
+          if (-not $backups) {
+            throw 'Forced replacement did not create a backup.'
+          }
+      - name: Exercise batch entry point
+        shell: cmd
+        env:
+          USERPROFILE: ${{ runner.temp }}\fix-opus5-bat-home
+        run: scripts\install.bat
